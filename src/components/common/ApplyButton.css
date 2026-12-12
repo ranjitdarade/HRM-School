@@ -1,0 +1,115 @@
+.apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-brand-purple);
+  color: var(--color-white);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-cta-primary);
+  transition: transform 0.28s var(--transition-smooth),
+    box-shadow 0.28s var(--transition-smooth),
+    filter 0.28s var(--transition-smooth);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.apply-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-cta-primary-hover);
+  filter: brightness(1.04);
+}
+
+.apply-btn:active {
+  transform: translateY(0);
+}
+
+.apply-btn:focus-visible {
+  outline: 3px solid rgba(98, 34, 242, 0.35);
+  outline-offset: 3px;
+}
+
+/* Header variant */
+.apply-btn--header {
+  padding: 7px 8px 7px 22px;
+  font-size: 14px;
+  gap: 12px;
+  box-shadow: 0 8px 20px -4px rgba(98, 34, 242, 0.36);
+}
+
+.apply-btn--header .apply-btn__icon-circle {
+  width: 32px;
+  height: 32px;
+}
+
+.apply-btn--header .apply-btn__arrow {
+  width: 15px;
+  height: 15px;
+}
+
+/* Hero variant */
+.apply-btn--hero {
+  padding: 9px 10px 9px 28px;
+  font-size: 15.5px;
+  gap: 16px;
+}
+
+.apply-btn--hero .apply-btn__icon-circle {
+  width: 36px;
+  height: 36px;
+}
+
+.apply-btn--hero .apply-btn__arrow {
+  width: 16px;
+  height: 16px;
+}
+
+.apply-btn__icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, transform 0.28s var(--transition-smooth);
+}
+
+.apply-btn__arrow {
+  transition: transform 0.28s var(--transition-smooth);
+}
+
+.apply-btn:hover .apply-btn__icon-circle {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.apply-btn:hover .apply-btn__arrow {
+  transform: translateX(2px);
+}
+
+@media (max-width: 640px) {
+  .apply-btn--header {
+    padding: 6px 6px 6px 14px;
+    font-size: 12.5px;
+    gap: 8px;
+  }
+
+  .apply-btn--header .apply-btn__icon-circle {
+    width: 26px;
+    height: 26px;
+  }
+
+  .apply-btn--header .apply-btn__arrow {
+    width: 13px;
+    height: 13px;
+  }
+
+  .apply-btn--hero {
+    width: 100%;
+    justify-content: space-between;
+    padding: 9px 10px 9px 24px;
+    font-size: 15px;
+  }
+}

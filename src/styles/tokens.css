@@ -1,0 +1,55 @@
+:root {
+  /* Fonts */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+
+  /* Core Brand & Surface Colors */
+  --color-bg-base: #faf9fe;
+  --color-white: #ffffff;
+  --color-surface-glass: rgba(255, 255, 255, 0.9);
+
+  /* Text Colors */
+  --color-text-primary: #21242c;
+  --color-text-muted: #656b7b;
+  --color-text-subtle: #888fa1;
+
+  /* Gradients */
+  --gradient-brand-purple: linear-gradient(135deg, #6222f2 0%, #7d45fa 100%);
+  --gradient-brand-purple-hover: linear-gradient(
+    135deg,
+    #571ae4 0%,
+    #7135f7 100%
+  );
+  --gradient-logo: linear-gradient(90deg, #5d21f5 0%, #764af8 55%, #8f74ff 100%);
+  --gradient-headline-accent: linear-gradient(
+    90deg,
+    #5d21f5 0%,
+    #6b55f8 46%,
+    #45aef8 100%
+  );
+
+  /* Shadows */
+  --shadow-navbar: 0 12px 36px -6px rgba(110, 74, 240, 0.12),
+    0 4px 14px rgba(100, 116, 139, 0.05);
+  --shadow-cta-primary: 0 12px 28px -6px rgba(98, 34, 242, 0.44);
+  --shadow-cta-primary-hover: 0 16px 34px -6px rgba(98, 34, 242, 0.56);
+  --shadow-cta-secondary: 0 10px 26px -4px rgba(33, 36, 44, 0.08),
+    0 2px 6px rgba(33, 36, 44, 0.04);
+  --shadow-mockup: 0 28px 65px -12px rgba(74, 54, 145, 0.18),
+    0 10px 24px -8px rgba(33, 36, 44, 0.07);
+  --shadow-floating-card: 0 18px 42px -10px rgba(74, 54, 145, 0.16),
+    0 4px 12px rgba(33, 36, 44, 0.05);
+  --shadow-badge: 0 4px 12px rgba(98, 34, 242, 0.06);
+
+  /* Radii */
+  --radius-pill: 9999px;
+  --radius-mockup: 28px;
+  --radius-card-lg: 20px;
+  --radius-card-md: 16px;
+  --radius-card-sm: 12px;
+
+  /* Layout */
+  --container-max-width: 1180px;
+  --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}

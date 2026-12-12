@@ -1,0 +1,212 @@
+.trainers-section {
+  position: relative;
+  padding: 56px 24px 80px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbff 100%);
+}
+
+.trainers-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.trainers-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 680px;
+}
+
+.trainers-heading {
+  margin-top: 20px;
+  font-family: var(--font-sans);
+  font-size: clamp(1.85rem, 3.1vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.026em;
+  color: #16181f;
+}
+
+.trainers-subheading {
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--color-text-muted);
+}
+
+.trainers-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.carousel-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 1px solid rgba(124, 92, 255, 0.2);
+  color: #6222f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(74, 54, 145, 0.08);
+  transition: background-color 0.22s ease, color 0.22s ease,
+    transform 0.22s var(--transition-smooth);
+}
+
+.carousel-nav-btn:hover {
+  background: #6222f2;
+  color: var(--color-white);
+  transform: translateY(-1px);
+}
+
+.carousel-nav-btn:focus-visible {
+  outline: 3px solid rgba(98, 34, 242, 0.3);
+  outline-offset: 2px;
+}
+
+/* Horizontal Carousel */
+.trainers-carousel {
+  margin-top: 40px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 72px) / 4);
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+
+.trainers-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.trainer-card {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trainer-card__portrait {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #efeaff 0%, #ddd2ff 55%, #e4eeff 100%);
+  border: 1px solid rgba(124, 92, 255, 0.16);
+  box-shadow: 0 16px 34px -16px rgba(74, 54, 145, 0.2);
+}
+
+.trainer-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.trainer-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: radial-gradient(
+      circle at 75% 20%,
+      rgba(255, 255, 255, 0.65) 0%,
+      transparent 60%
+    ),
+    linear-gradient(155deg, #f2edff 0%, #e1d7ff 58%, #e4eeff 100%);
+}
+
+.trainer-card__avatar-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(124, 92, 255, 0.22);
+  color: #6222f2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px -8px rgba(98, 34, 242, 0.22);
+}
+
+.trainer-card__placeholder-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5d21f5;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(98, 34, 242, 0.14);
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.trainer-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.trainer-card__name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.015em;
+}
+
+.trainer-card__designation {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b29f6;
+}
+
+.trainer-card__desc {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .trainers-section {
+    padding: 48px 20px 68px;
+  }
+
+  .trainers-carousel {
+    grid-auto-columns: calc((100% - 24px) / 2.2);
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .trainers-section {
+    padding: 40px 16px 56px;
+  }
+
+  .trainers-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .trainers-heading {
+    font-size: 1.68rem;
+  }
+
+  .trainers-carousel {
+    margin-top: 28px;
+    grid-auto-columns: 82%;
+    gap: 16px;
+  }
+}

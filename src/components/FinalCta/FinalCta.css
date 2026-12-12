@@ -1,0 +1,124 @@
+.final-cta-section {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 24px 108px;
+  background: linear-gradient(180deg, #faf9fe 0%, #f4f1fe 55%, #f6f8ff 100%);
+}
+
+.final-cta__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.final-cta__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+
+.final-cta__glow--purple {
+  width: 580px;
+  height: 440px;
+  top: 50%;
+  left: 38%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(167, 139, 250, 0.34) 0%,
+    rgba(216, 180, 254, 0.16) 50%,
+    transparent 75%
+  );
+}
+
+.final-cta__glow--blue {
+  width: 540px;
+  height: 420px;
+  top: 52%;
+  left: 62%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(147, 197, 253, 0.32) 0%,
+    rgba(191, 219, 254, 0.14) 52%,
+    transparent 75%
+  );
+}
+
+.final-cta__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+}
+
+.final-cta__icon-halo {
+  display: inline-flex;
+  padding: 10px;
+  border-radius: 20px;
+  background: rgba(124, 69, 250, 0.08);
+  box-shadow: 0 0 36px rgba(98, 34, 242, 0.2);
+}
+
+.final-cta__heading {
+  margin-top: 24px;
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3.5vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  color: #16181f;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.final-cta__highlight {
+  background: var(--gradient-headline-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.final-cta__description {
+  margin-top: 20px;
+  max-width: 580px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+.final-cta__action {
+  margin-top: 34px;
+}
+
+/* Tablet */
+@media (max-width: 960px) {
+  .final-cta-section {
+    padding: 84px 20px 92px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .final-cta-section {
+    padding: 68px 16px 76px;
+  }
+
+  .final-cta__heading {
+    font-size: 1.8rem;
+  }
+
+  .final-cta__description {
+    font-size: 15px;
+  }
+
+  .final-cta__action {
+    width: 100%;
+    max-width: 340px;
+  }
+}

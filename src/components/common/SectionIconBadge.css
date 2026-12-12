@@ -1,0 +1,21 @@
+.section-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-brand-purple);
+  color: var(--color-white);
+  box-shadow: 0 10px 22px -6px rgba(98, 34, 242, 0.45);
+  flex-shrink: 0;
+}
+
+.section-icon-badge--md {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.section-icon-badge--sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
