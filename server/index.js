@@ -4,7 +4,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { SERVER_CONFIG } from './config.js';
-import { getDb } from './db/database.js';
+import { initDatabase } from './db/database.js';
 import { seedDatabaseIfNeeded } from './db/seed.js';
 import { requireAdminAuth } from './middleware/auth.js';
 import authRoutes from './routes/authRoutes.js';
@@ -12,10 +12,6 @@ import publicRoutes from './routes/publicRoutes.js';
 import adminSectionsRoutes from './routes/adminSectionsRoutes.js';
 import adminCollectionsRoutes from './routes/adminCollectionsRoutes.js';
 import adminMediaRoutes from './routes/adminMediaRoutes.js';
-
-// Initialize SQLite database and seed initial CMS data
-getDb();
-seedDatabaseIfNeeded();
 
 const app = express();
 
@@ -75,8 +71,18 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error.' });
 });
 
-app.listen(SERVER_CONFIG.port, () => {
-  console.log(
-    `Quest Center CMS server listening on http://localhost:${SERVER_CONFIG.port}`
-  );
+async function startServer() {
+  await initDatabase();
+  await seedDatabaseIfNeeded();
+
+  app.listen(SERVER_CONFIG.port, () => {
+    console.log(
+      `Quest Center CMS server listening on http://localhost:${SERVER_CONFIG.port} (PostgreSQL)`
+    );
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start Quest Center CMS server:', err.message);
+  process.exit(1);
 });

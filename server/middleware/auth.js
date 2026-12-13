@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { SERVER_CONFIG } from '../config.js';
-import { getDb } from '../db/database.js';
+import { queryOne } from '../db/database.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const loginAttempts = new Map();
 const WINDOW_MS = 15 * 60 * 1000;
@@ -30,28 +31,28 @@ export function clearLoginRateLimit(ip) {
   loginAttempts.delete(ip || 'unknown');
 }
 
-export function requireAdminAuth(req, res, next) {
+export const requireAdminAuth = asyncHandler(async (req, res, next) => {
   const token = req.cookies?.[SERVER_CONFIG.cookieName];
   if (!token) {
     return res.status(401).json({ error: 'Authentication required.' });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, SERVER_CONFIG.jwtSecret);
-    const db = getDb();
-    const admin = db
-      .prepare(
-        'SELECT id, email, username, name, role FROM admin_users WHERE id = ?'
-      )
-      .get(decoded.sub);
-
-    if (!admin || admin.role !== 'admin') {
-      return res.status(403).json({ error: 'Administrator access denied.' });
-    }
-
-    req.admin = admin;
-    return next();
+    decoded = jwt.verify(token, SERVER_CONFIG.jwtSecret);
   } catch {
     return res.status(401).json({ error: 'Invalid or expired session.' });
   }
-}
+
+  const admin = await queryOne(
+    'SELECT id, email, username, name, role FROM admin_users WHERE id = $1',
+    [decoded.sub]
+  );
+
+  if (!admin || admin.role !== 'admin') {
+    return res.status(403).json({ error: 'Administrator access denied.' });
+  }
+
+  req.admin = admin;
+  return next();
+});

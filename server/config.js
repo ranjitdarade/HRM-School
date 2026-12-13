@@ -17,6 +17,7 @@ export const SERVER_CONFIG = {
   cookieName: 'qc_admin_session',
   cookieMaxAgeMs: 1000 * 60 * 60 * 12, // 12 hours
   rootDir: ROOT_DIR,
+  databaseUrl: process.env.DATABASE_URL || '',
   dbPath: path.join(ROOT_DIR, 'server', 'data', 'quest_cms.db'),
   uploadsDir: path.join(ROOT_DIR, 'server', 'uploads'),
   maxUploadBytes: 50 * 1024 * 1024, // 50 MB (10 MB for images, 50 MB for videos)

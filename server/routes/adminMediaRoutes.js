@@ -5,7 +5,8 @@ import crypto from 'node:crypto';
 import multer from 'multer';
 import { imageSize } from 'image-size';
 import { SERVER_CONFIG } from '../config.js';
-import { getDb } from '../db/database.js';
+import { query, queryOne } from '../db/database.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 import { sanitizeSvgBuffer, trimString } from '../utils/sanitize.js';
 
 const router = express.Router();
@@ -103,137 +104,151 @@ function processAndWriteMedia(file) {
   };
 }
 
-router.get('/media', (req, res) => {
-  const db = getDb();
-  const search = trimString(req.query.search, 120).toLowerCase();
+router.get(
+  '/media',
+  asyncHandler(async (req, res) => {
+    const search = trimString(req.query.search, 120).toLowerCase();
 
-  let rows;
-  if (search) {
-    const like = `%${search}%`;
-    rows = db
-      .prepare(
+    let result;
+    if (search) {
+      const like = `%${search}%`;
+      result = await query(
         `SELECT * FROM media_library
-         WHERE lower(original_name) LIKE ? OR lower(filename) LIKE ? OR lower(alt_text) LIKE ?
-         ORDER BY created_at DESC`
-      )
-      .all(like, like, like);
-  } else {
-    rows = db
-      .prepare('SELECT * FROM media_library ORDER BY created_at DESC')
-      .all();
-  }
-
-  return res.json({ media: rows.map(formatMedia) });
-});
-
-router.post('/media/upload', upload.single('file'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: 'Please select a media file to upload.' });
-  }
-
-  const saved = processAndWriteMedia(req.file);
-  const db = getDb();
-  const now = new Date().toISOString();
-  const id = `med-${crypto.randomUUID().slice(0, 8)}`;
-  const altText = trimString(req.body?.altText, 200);
-
-  db.prepare(
-    `INSERT INTO media_library (
-      id, filename, original_name, mime_type, size_bytes, width, height,
-      url, alt_text, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    id,
-    saved.filename,
-    req.file.originalname.slice(0, 200),
-    req.file.mimetype,
-    saved.sizeBytes,
-    saved.width,
-    saved.height,
-    saved.url,
-    altText,
-    now,
-    now
-  );
-
-  const created = db
-    .prepare('SELECT * FROM media_library WHERE id = ?')
-    .get(id);
-  return res.status(201).json({ media: formatMedia(created) });
-});
-
-router.put('/media/:id/replace', upload.single('file'), (req, res) => {
-  const db = getDb();
-  const existing = db
-    .prepare('SELECT * FROM media_library WHERE id = ?')
-    .get(req.params.id);
-
-  if (!existing) {
-    return res.status(404).json({ error: 'Media item not found.' });
-  }
-
-  const now = new Date().toISOString();
-
-  if (req.file) {
-    const saved = processAndWriteMedia(req.file);
-    const oldDiskPath = path.join(SERVER_CONFIG.uploadsDir, existing.filename);
-    if (fs.existsSync(oldDiskPath)) {
-      fs.unlinkSync(oldDiskPath);
+         WHERE lower(original_name) LIKE $1 OR lower(filename) LIKE $2 OR lower(alt_text) LIKE $3
+         ORDER BY created_at DESC`,
+        [like, like, like]
+      );
+    } else {
+      result = await query(
+        'SELECT * FROM media_library ORDER BY created_at DESC'
+      );
     }
 
-    db.prepare(
-      `UPDATE media_library SET
-        filename = ?, original_name = ?, mime_type = ?, size_bytes = ?,
-        width = ?, height = ?, url = ?, alt_text = ?, updated_at = ?
-       WHERE id = ?`
-    ).run(
-      saved.filename,
-      req.file.originalname.slice(0, 200),
-      req.file.mimetype,
-      saved.sizeBytes,
-      saved.width,
-      saved.height,
-      saved.url,
-      req.body?.altText !== undefined
-        ? trimString(req.body.altText, 200)
-        : existing.alt_text,
-      now,
-      existing.id
+    return res.json({ media: result.rows.map(formatMedia) });
+  })
+);
+
+router.post(
+  '/media/upload',
+  upload.single('file'),
+  asyncHandler(async (req, res) => {
+    if (!req.file) {
+      return res
+        .status(400)
+        .json({ error: 'Please select a media file to upload.' });
+    }
+
+    const saved = processAndWriteMedia(req.file);
+    const now = new Date().toISOString();
+    const id = `med-${crypto.randomUUID().slice(0, 8)}`;
+    const altText = trimString(req.body?.altText, 200);
+
+    await query(
+      `INSERT INTO media_library (
+        id, filename, original_name, mime_type, size_bytes, width, height,
+        url, alt_text, created_at, updated_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [
+        id,
+        saved.filename,
+        req.file.originalname.slice(0, 200),
+        req.file.mimetype,
+        saved.sizeBytes,
+        saved.width,
+        saved.height,
+        saved.url,
+        altText,
+        now,
+        now,
+      ]
     );
-  } else {
-    db.prepare(
-      'UPDATE media_library SET alt_text = ?, updated_at = ? WHERE id = ?'
-    ).run(
-      trimString(req.body?.altText, 200),
-      now,
-      existing.id
+
+    const created = await queryOne(
+      'SELECT * FROM media_library WHERE id = $1',
+      [id]
     );
-  }
+    return res.status(201).json({ media: formatMedia(created) });
+  })
+);
 
-  const updated = db
-    .prepare('SELECT * FROM media_library WHERE id = ?')
-    .get(existing.id);
-  return res.json({ media: formatMedia(updated) });
-});
+router.put(
+  '/media/:id/replace',
+  upload.single('file'),
+  asyncHandler(async (req, res) => {
+    const existing = await queryOne(
+      'SELECT * FROM media_library WHERE id = $1',
+      [req.params.id]
+    );
 
-router.delete('/media/:id', (req, res) => {
-  const db = getDb();
-  const existing = db
-    .prepare('SELECT * FROM media_library WHERE id = ?')
-    .get(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Media item not found.' });
+    }
 
-  if (!existing) {
-    return res.status(404).json({ error: 'Media item not found.' });
-  }
+    const now = new Date().toISOString();
 
-  const diskPath = path.join(SERVER_CONFIG.uploadsDir, existing.filename);
-  if (fs.existsSync(diskPath)) {
-    fs.unlinkSync(diskPath);
-  }
+    if (req.file) {
+      const saved = processAndWriteMedia(req.file);
+      const oldDiskPath = path.join(SERVER_CONFIG.uploadsDir, existing.filename);
+      if (fs.existsSync(oldDiskPath)) {
+        fs.unlinkSync(oldDiskPath);
+      }
 
-  db.prepare('DELETE FROM media_library WHERE id = ?').run(existing.id);
-  return res.json({ ok: true });
-});
+      await query(
+        `UPDATE media_library SET
+          filename = $1, original_name = $2, mime_type = $3, size_bytes = $4,
+          width = $5, height = $6, url = $7, alt_text = $8, updated_at = $9
+         WHERE id = $10`,
+        [
+          saved.filename,
+          req.file.originalname.slice(0, 200),
+          req.file.mimetype,
+          saved.sizeBytes,
+          saved.width,
+          saved.height,
+          saved.url,
+          req.body?.altText !== undefined
+            ? trimString(req.body.altText, 200)
+            : existing.alt_text,
+          now,
+          existing.id,
+        ]
+      );
+    } else {
+      await query(
+        'UPDATE media_library SET alt_text = $1, updated_at = $2 WHERE id = $3',
+        [trimString(req.body?.altText, 200), now, existing.id]
+      );
+    }
+
+    const updated = await queryOne(
+      'SELECT * FROM media_library WHERE id = $1',
+      [existing.id]
+    );
+    return res.json({ media: formatMedia(updated) });
+  })
+);
+
+router.delete(
+  '/media/:id',
+  asyncHandler(async (req, res) => {
+    const existing = await queryOne(
+      'SELECT * FROM media_library WHERE id = $1',
+      [req.params.id]
+    );
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Media item not found.' });
+    }
+
+    const diskPath = path.join(SERVER_CONFIG.uploadsDir, existing.filename);
+    if (fs.existsSync(diskPath)) {
+      fs.unlinkSync(diskPath);
+    }
+
+    await query('DELETE FROM media_library WHERE id = $1', [existing.id]);
+    return res.json({ ok: true });
+  })
+);
 
 router.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError) {
