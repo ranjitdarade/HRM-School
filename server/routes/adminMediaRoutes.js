@@ -13,6 +13,7 @@ import {
   buildUniqueStoragePath,
   deleteFromSupabaseStorage,
   extractStoragePathFromUrl,
+  getMissingSupabaseEnvVars,
   isSupabaseStorageConfigured,
   uploadToSupabaseStorage,
 } from '../services/supabaseStorage.js';
@@ -96,8 +97,9 @@ async function cleanupTempFile(filePath) {
 async function processAndUploadMedia(file) {
   try {
     if (!isSupabaseStorageConfigured()) {
+      const missing = getMissingSupabaseEnvVars();
       const err = new Error(
-        'Supabase Storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server.'
+        `Supabase Storage is not configured. Missing server environment variable(s): ${missing.join(', ')}.`
       );
       err.statusCode = 503;
       throw err;

@@ -7,6 +7,7 @@ import { sanitizeSvgBuffer } from '../utils/sanitize.js';
 import {
   buildUniqueStoragePath,
   deleteFromSupabaseStorage,
+  getMissingSupabaseEnvVars,
   isSupabaseStorageConfigured,
   uploadToSupabaseStorage,
 } from '../services/supabaseStorage.js';
@@ -16,8 +17,8 @@ dotenv.config();
 /**
  * One-time migration script:
  * Copies existing local files in server/uploads/ referenced by media_library
- * into the Supabase Storage bucket (`quest-media`) and updates PostgreSQL URLs
- * across media_library and CMS content tables.
+ * into the configured Supabase Storage bucket (`SUPABASE_STORAGE_BUCKET`)
+ * and updates PostgreSQL URLs across media_library and CMS content tables.
  *
  * Existing files in server/uploads/ are NEVER deleted by this script.
  */
@@ -86,8 +87,9 @@ async function runMigration() {
     throw new Error('DATABASE_URL environment variable is required.');
   }
   if (!isSupabaseStorageConfigured()) {
+    const missing = getMissingSupabaseEnvVars();
     throw new Error(
-      'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY environment variables are required.'
+      `Missing required Supabase Storage environment variable(s): ${missing.join(', ')}.`
     );
   }
 

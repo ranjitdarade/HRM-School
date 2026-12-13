@@ -8,6 +8,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+const cleanEnv = (value = '') =>
+  String(value)
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
+
 export const SERVER_CONFIG = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -18,11 +23,11 @@ export const SERVER_CONFIG = {
   cookieMaxAgeMs: 1000 * 60 * 60 * 12, // 12 hours
   rootDir: ROOT_DIR,
   databaseUrl: process.env.DATABASE_URL || '',
-  supabaseUrl: (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, ''),
-  supabaseServiceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
-  supabaseBucket:
-    (process.env.SUPABASE_STORAGE_BUCKET || 'quest-media').trim() ||
-    'quest-media',
+  supabaseUrl: cleanEnv(process.env.SUPABASE_URL).replace(/\/+$/, ''),
+  supabaseServiceRoleKey: cleanEnv(
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
+  ),
+  supabaseBucket: cleanEnv(process.env.SUPABASE_STORAGE_BUCKET),
   dbPath: path.join(ROOT_DIR, 'server', 'data', 'quest_cms.db'),
   uploadsDir: path.join(ROOT_DIR, 'server', 'uploads'),
   maxUploadBytes: 50 * 1024 * 1024, // 50 MB (10 MB for images, 50 MB for videos)
