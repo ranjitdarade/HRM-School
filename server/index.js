@@ -14,6 +14,7 @@ import adminCollectionsRoutes from './routes/adminCollectionsRoutes.js';
 import adminMediaRoutes from './routes/adminMediaRoutes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -75,9 +76,9 @@ async function startServer() {
   await initDatabase();
   await seedDatabaseIfNeeded();
 
-  app.listen(SERVER_CONFIG.port, () => {
+  app.listen(SERVER_CONFIG.port, '0.0.0.0', () => {
     console.log(
-      `Quest Center CMS server listening on http://localhost:${SERVER_CONFIG.port} (PostgreSQL)`
+      `Quest Center CMS server listening on http://0.0.0.0:${SERVER_CONFIG.port}`
     );
   });
 }

@@ -12,17 +12,20 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = express.Router();
 
-function setSessionCookie(res, admin) {
+function setSessionCookie(req, res, admin) {
   const token = jwt.sign(
     { sub: admin.id, role: admin.role, email: admin.email },
     SERVER_CONFIG.jwtSecret,
     { expiresIn: '12h' }
   );
 
+  const isHttps =
+    req.secure || req.headers['x-forwarded-proto'] === 'https';
+
   res.cookie(SERVER_CONFIG.cookieName, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: SERVER_CONFIG.nodeEnv === 'production',
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps || SERVER_CONFIG.nodeEnv === 'production',
     maxAge: SERVER_CONFIG.cookieMaxAgeMs,
     path: '/',
   });
@@ -57,7 +60,7 @@ router.post(
     }
 
     clearLoginRateLimit(req.ip);
-    setSessionCookie(res, admin);
+    setSessionCookie(req, res, admin);
 
     return res.json({
       admin: {
@@ -71,8 +74,14 @@ router.post(
   })
 );
 
-router.post('/logout', (_req, res) => {
-  res.clearCookie(SERVER_CONFIG.cookieName, { path: '/' });
+router.post('/logout', (req, res) => {
+  const isHttps =
+    req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.clearCookie(SERVER_CONFIG.cookieName, {
+    path: '/',
+    sameSite: isHttps ? 'none' : 'lax',
+    secure: isHttps || SERVER_CONFIG.nodeEnv === 'production',
+  });
   return res.json({ ok: true });
 });
 
