@@ -20,6 +20,7 @@ app.use(
   helmet({
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    frameguard: false,
   })
 );
 app.use(express.json({ limit: '2mb' }));
