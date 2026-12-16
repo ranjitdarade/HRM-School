@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-    <url>
-        <loc>https://hrm-school.onrender.com/</loc>
-    </url>
-
-<<<<<<< HEAD
+  <url>
+    <loc>https://hrm-school.onrender.com/</loc>
+  </url>
 </urlset>
-=======
-</urlset>
->>>>>>> 49b9e51334e65bc3fe470bb809d60f89bc845d70
